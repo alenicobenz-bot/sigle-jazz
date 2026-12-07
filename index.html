@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allenatore sigle jazz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOICE: amichevole, da sala prove; pochi colori, molto chiaro.
+   IDEA: una pagina del Real Book: la sigla scritta a mano, poi la tastiera che la "suona".
+   PICTURE: sigla enorme in calligrafia + tastiera di due ottave con i tasti accesi.
+   COLOUR and TYPE: bianco/inchiostro, blu elettrico per le note, rosso per la fondamentale; Kalam per le sigle, Figtree per il resto.
+   LAYOUT: una colonna: sigla, barra del tempo, risposta, tastiera, comandi; impostazioni sotto. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101216);--card:light-dark(#ffffff,#1a1d23);--ink:light-dark(#121418,#f1f2f4);--soft:light-dark(#5b6170,#a3a9b6);--line:light-dark(#dfe2e8,#2c3039);--blue:light-dark(#1f5eff,#5b8cff);--red:light-dark(#e5383b,#ff5a5d);--chip:light-dark(#eef1f6,#242833)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,12px) 40px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:0;color:var(--soft);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+.sym{font-family:Kalam,cursive;font-weight:700;text-align:center;font-size:clamp(76px,17vw,150px);line-height:1;min-height:1.15em;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.sym .q{font-size:.6em;align-self:flex-start;margin-top:.12em;margin-left:.04em}
+.sym.idle{font-family:Figtree,sans-serif;font-size:20px;color:var(--soft);font-weight:600;white-space:normal}
+.bar{height:6px;background:var(--chip);border-radius:9px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--blue)}
+.ans{min-height:128px;text-align:center;transition:opacity .25s}
+.ans.hide{opacity:0;visibility:hidden}
+.read{font-size:clamp(20px,3.6vw,26px);font-weight:800;margin:10px 0 2px;text-wrap:balance}
+.read small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+.notes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.notes li{background:var(--chip);border-radius:12px;padding:6px 12px;min-width:84px}
+.notes b{display:block;font-family:Kalam,cursive;font-size:26px;line-height:1.1}
+.notes span{display:block;font-size:14px;font-weight:600}
+.notes em{display:block;font-style:normal;font-size:13px;color:var(--soft)}
+.notes li.root b{color:var(--red)}
+.piano{position:relative;height:clamp(110px,22vw,160px);margin-top:16px;display:flex;border-radius:0 0 8px 8px;overflow:hidden;border:1px solid var(--line)}
+.w{flex:1;background:#fff;border-right:1px solid #c9cdd5;position:relative}
+.w:last-child{border-right:0}
+.k{position:absolute;top:0;height:60%;width:4.6%;background:#16181d;border-radius:0 0 4px 4px;transform:translateX(-50%);z-index:2}
+.w.on,.k.on{background:var(--blue)}
+.w.rt,.k.rt{background:var(--red)}
+.w.on::after,.w.rt::after{content:attr(data-n);position:absolute;bottom:6px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:13px}
+.ctr{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:0 18px;font-weight:600}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800;padding:0 26px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{text-align:center;color:var(--soft);font-size:13px;margin:10px 0 0}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:800;font-size:18px;padding:10px 0;min-height:44px}
+.set{display:grid;gap:18px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row label{font-weight:600}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--blue);height:32px}
+output{font-weight:800;min-width:3.5em;white-space:nowrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.grp h3{font-size:15px;margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grp h3 button{min-height:32px;padding:0 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:0 12px;font-family:Kalam,cursive;font-size:19px;min-width:48px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+.warn{color:var(--red);font-weight:600;font-size:14px;min-height:1em;margin:0}
+@media(prefers-reduced-motion:reduce){.ans{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Allenatore sigle jazz</h1>
+    <p>Leggi la sigla, pensa alle note, poi controlla.</p>
+  </header>
+
+  <main class="card">
+    <div class="sym idle" id="sym">Premi “Inizia” per la prima sigla</div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="ans hide" id="ans" aria-live="polite">
+      <div class="read" id="read"></div>
+      <ul class="notes" id="notes"></ul>
+    </div>
+    <div class="piano" id="piano"></div>
+    <div class="ctr">
+      <button class="main" id="go">Inizia</button>
+      <button id="show" hidden>Mostra subito</button>
+      <button id="again" hidden>Riascolta</button>
+      <button id="fs">Schermo intero</button>
+    </div>
+    <p class="hint">Da tastiera: barra spaziatrice per andare avanti.</p>
+  </main>
+
+  <details id="det">
+    <summary>Impostazioni</summary>
+    <div class="set card">
+      <div class="row"><label for="delay">Secondi prima della risposta</label><input type="range" id="delay" min="2" max="15" step="1"><output id="delayO"></output></div>
+      <div class="row"><span style="font-weight:600">Come scrivere le sigle</span>
+        <div class="seg" id="nota">
+          <button data-v="jazz">Jazz (Δ, -, ø, °)</button>
+          <button data-v="lettere">Lettere (maj7, m, dim)</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="sound"> Suona l'accordo</label>
+        <label class="chk"><input type="checkbox" id="auto"> Avanti da solo</label>
+      </div>
+      <div class="row" id="autoRow"><label for="next">Secondi sulla risposta</label><input type="range" id="next" min="3" max="15" step="1"><output id="nextO"></output></div>
+      <div id="types"></div>
+      <div class="grp">
+        <h3>Fondamentali <button data-all="roots">Tutte</button><button data-none="roots">Nessuna</button></h3>
+        <div class="chips" id="roots"></div>
+      </div>
+      <p class="warn" id="warn"></p>
+    </div>
+  </details>
+</div>
+
+<script>
+{
+const LET='CDEFGAB',NAT=[0,2,4,5,7,9,11],ITN=['Do','Re','Mi','Fa','Sol','La','Si'];
+const ACC={'-2':'♭♭','-1':'♭','0':'','1':'♯','2':'♯♯'};
+const ACCIT={'-2':' doppio bemolle','-1':' bemolle','0':'','1':' diesis','2':' doppio diesis'};
+const SIMPLE=['Do','Re♭','Re','Mi♭','Mi','Fa','Sol♭','Sol','La♭','La','Si♭','Si'];
+const REF={1:0,2:2,3:4,4:5,5:7,6:9,7:11,9:14,11:17,13:21};
+const NAMES={1:'fondamentale',2:'seconda',3:'terza',4:'quarta',5:'quinta',6:'sesta',7:'settima',9:'nona',11:'undicesima',13:'tredicesima'};
+const ROOTS=[['C',0],['D',-1],['D',0],['E',-1],['E',0],['F',0],['F',1],['G',-1],['G',0],['A',-1],['A',0],['B',-1],['B',0]]
+  .map(([l,a])=>({li:LET.indexOf(l),a,id:l+ACC[a]}));
+const GROUPS={tri:'Triadi',sett:'Accordi di settima (e sesta)',est:'Estensioni (none, undicesime, tredicesime)'};
+const TYPES=[
+['M','tri','','','maggiore','1 3 5'],
+['m','tri','-','m','minore','1 b3 5'],
+['dim','tri','°','dim','diminuito','1 b3 b5'],
+['aug','tri','+','aug','aumentato','1 3 #5'],
+['sus4','tri','sus4','sus4','sus quarta (quarta sospesa)','1 4 5'],
+['sus2','tri','sus2','sus2','sus seconda (seconda sospesa)','1 2 5'],
+['7','sett','7','7','settima (di dominante)','1 3 5 b7'],
+['maj7','sett','Δ7','maj7','settima maggiore','1 3 5 7'],
+['m7','sett','-7','m7','minore settima','1 b3 5 b7'],
+['m7b5','sett','ø7','m7♭5','semidiminuito (minore settima quinta bemolle)','1 b3 b5 b7'],
+['dim7','sett','°7','dim7','diminuito settima','1 b3 b5 bb7'],
+['7sus4','sett','7sus4','7sus4','settima sus quarta','1 4 5 b7'],
+['6','sett','6','6','sesta','1 3 5 6'],
+['m6','sett','-6','m6','minore sesta','1 b3 5 6'],
+['mmaj7','sett','-Δ7','m(maj7)','minore settima maggiore','1 b3 5 7'],
+['7s5','sett','7♯5','7♯5','settima quinta aumentata','1 3 #5 b7'],
+['9','est','9','9','nona (settima di dominante con la nona)','1 3 5 b7 9'],
+['maj9','est','Δ9','maj9','settima maggiore nona','1 3 5 7 9'],
+['m9','est','-9','m9','minore nona','1 b3 5 b7 9'],
+['7b9','est','7♭9','7♭9','settima nona bemolle','1 3 5 b7 b9'],
+['7s9','est','7♯9','7♯9','settima nona diesis','1 3 5 b7 #9'],
+['7s11','est','7♯11','7♯11','settima undicesima diesis','1 3 5 b7 9 #11'],
+['13','est','13','13','tredicesima','1 3 5 b7 9 13'],
+['69','est','6/9','6/9','sesta nona','1 3 5 6 9'],
+['m11','est','-11','m11','minore undicesima','1 b3 5 b7 9 11']
+].map(([id,cat,j,t,n,s])=>({id,cat,j,t,n,tones:s.split(' ').map(x=>{const f=(x.match(/b/g)||[]).length,sh=(x.match(/#/g)||[]).length,d=+x.replace(/[b#]/g,'');return{d,diff:sh-f,semis:REF[d]+sh-f}})}));
+
+const $=id=>document.getElementById(id);
+const DEF={delay:5,next:6,nota:'jazz',sound:true,auto:false,types:TYPES.map(t=>t.id),roots:ROOTS.map(r=>r.id)};
+let S={...DEF};
+try{const v=JSON.parse(localStorage.getItem('sigle-jazz')||'null');if(v)S={...DEF,...v}}catch(e){}
+const save=()=>{try{localStorage.setItem('sigle-jazz',JSON.stringify(S))}catch(e){}};
+
+function degName(d,diff){
+  if(d===1)return'fondamentale';
+  if(d===3)return diff<0?'terza minore':'terza maggiore';
+  if(d===7)return diff===-2?'settima diminuita':diff===-1?'settima minore':'settima maggiore';
+  return NAMES[d]+(diff<0?' bemolle':diff>0?' diesis':'');
+}
+function degLabel(d,diff){return (diff===-2?'♭♭':diff===-1?'♭':diff===1?'♯':'')+d}
+function build(root,type){
+  const rpc=(NAT[root.li]+root.a+12)%12;
+  const notes=type.tones.map(t=>{
+    const li=(root.li+t.d-1)%7,pc=(rpc+t.semis)%12;
+    const acc=(((pc-NAT[li])%12)+18)%12-6;
+    const odd=Math.abs(acc)===2||(acc===1&&(li===2||li===6))||(acc===-1&&(li===0||li===3));
+    let p=rpc+t.semis;while(p>23)p-=12;
+    return{letter:LET[li]+ACC[acc],it:ITN[li]+ACCIT[acc],lab:degLabel(t.d,t.diff),dn:degName(t.d,t.diff),same:odd?SIMPLE[pc]:'',p,root:t.d===1};
+  });
+  return{root,type,notes};
+}
+
+/* tastiera: 2 ottave da Do */
+const WHITE=[0,2,4,5,7,9,11],BLK={1:0,3:1,6:3,8:4,10:5};
+let ph='';
+for(let o=0;o<2;o++)WHITE.forEach(pc=>ph+=`<div class="w" data-p="${pc+12*o}"></div>`);
+for(let o=0;o<2;o++)for(const pc in BLK)ph+=`<div class="k" data-p="${+pc+12*o}" style="left:${((BLK[pc]+1+7*o)/14*100).toFixed(3)}%"></div>`;
+$('piano').innerHTML=ph;
+function paint(ch){
+  document.querySelectorAll('#piano [data-p]').forEach(k=>{k.classList.remove('on','rt');k.removeAttribute('data-n')});
+  if(!ch)return;
+  ch.notes.forEach(n=>{const k=document.querySelector(`#piano [data-p="${n.p}"]`);if(k){k.classList.add(n.root?'rt':'on');k.dataset.n=n.letter}});
+}
+
+/* suono */
+let ac=null;
+function play(ch){
+  if(!S.sound||!ch)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const t0=ac.currentTime+.05;
+    ch.notes.forEach((n,i)=>{
+      const f=130.81*Math.pow(2,n.p/12),o=ac.createOscillator(),g=ac.createGain(),st=t0+i*.09;
+      o.type='triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.16,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+2.4);
+      o.connect(g).connect(ac.destination);o.start(st);o.stop(st+2.5);
+    });
+  }catch(e){}
+}
+
+/* gioco */
+let cur=null,last='',state='idle',tm=null,tm2=null;
+const symHTML=ch=>`<span class="r">${ch.root.id}</span>${(S.nota==='jazz'?ch.type.j:ch.type.t)?`<span class="q">${S.nota==='jazz'?ch.type.j:ch.type.t}</span>`:''}`;
+function pick(){
+  const ts=TYPES.filter(t=>S.types.includes(t.id)),rs=ROOTS.filter(r=>S.roots.includes(r.id));
+  if(!ts.length||!rs.length)return null;
+  let ch,k,n=0;
+  do{ch=build(rs[Math.floor(Math.random()*rs.length)],ts[Math.floor(Math.random()*ts.length)]);k=ch.root.id+ch.type.id;n++}while(k===last&&n<20);
+  last=k;return ch;
+}
+function clear(){clearTimeout(tm);clearTimeout(tm2)}
+function runBar(sec){
+  const b=$('bar');b.style.transition='none';b.style.width='0';void b.offsetWidth;
+  b.style.transition=`width ${sec}s linear`;b.style.width='100%';
+}
+function ask(){
+  clear();
+  cur=pick();
+  if(!cur){$('det').open=true;$('warn').textContent='Scegli almeno un tipo di accordo e una fondamentale.';return}
+  state='ask';
+  const s=$('sym');s.classList.remove('idle');s.innerHTML=symHTML(cur);
+  $('ans').classList.add('hide');paint(null);
+  $('go').textContent='Prossimo';$('show').hidden=false;$('again').hidden=true;
+  runBar(S.delay);
+  tm=setTimeout(reveal,S.delay*1000);
+}
+function reveal(){
+  if(state!=='ask')return;
+  clear();state='ans';
+  const b=$('bar');b.style.transition='none';b.style.width='100%';
+  const it=ROOTS.length&&(ITN[cur.root.li]+ACCIT[cur.root.a]);
+  $('read').innerHTML=`${it} ${cur.type.n}<small>Note dalla fondamentale in su</small>`;
+  $('notes').innerHTML=cur.notes.map(n=>`<li class="${n.root?'root':''}"><b>${n.letter}</b><span>${n.it}</span><em>${n.lab} · ${n.dn}</em>${n.same?`<em>suona come ${n.same}</em>`:''}</li>`).join('');
+  $('ans').classList.remove('hide');paint(cur);play(cur);
+  $('show').hidden=true;$('again').hidden=!S.sound;
+  if(S.auto){runBar(S.next);tm2=setTimeout(ask,S.next*1000)}
+}
+$('go').onclick=ask;
+$('show').onclick=reveal;
+$('again').onclick=()=>play(cur);
+$('fs').onclick=()=>{try{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}};
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,button,summary'))return;
+  if(e.code==='Space'||e.key==='Enter'){e.preventDefault();state==='ask'?reveal():ask()}
+});
+
+/* impostazioni */
+const bindRange=(id,key,suf)=>{const r=$(id),o=$(id+'O');r.value=S[key];o.textContent=S[key]+suf;r.oninput=()=>{S[key]=+r.value;o.textContent=S[key]+suf;save()}};
+bindRange('delay','delay',' s');bindRange('next','next',' s');
+const segPaint=()=>document.querySelectorAll('#nota button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.nota));
+document.querySelectorAll('#nota button').forEach(b=>b.onclick=()=>{S.nota=b.dataset.v;segPaint();renderChips();save();if(cur&&state!=='idle')$('sym').innerHTML=symHTML(cur)});
+segPaint();
+$('sound').checked=S.sound;$('sound').onchange=e=>{S.sound=e.target.checked;save()};
+const autoPaint=()=>$('autoRow').hidden=!S.auto;
+$('auto').checked=S.auto;$('auto').onchange=e=>{S.auto=e.target.checked;autoPaint();save()};autoPaint();
+
+function renderChips(){
+  $('types').innerHTML=Object.entries(GROUPS).map(([g,label])=>`<div class="grp" style="margin-bottom:14px"><h3>${label} <button data-all="${g}">Tutti</button><button data-none="${g}">Nessuno</button></h3><div class="chips">${
+    TYPES.filter(t=>t.cat===g).map(t=>`<button data-t="${t.id}" aria-pressed="${S.types.includes(t.id)}" title="${t.n}">C${S.nota==='jazz'?t.j:t.t}</button>`).join('')}</div></div>`).join('');
+  $('roots').innerHTML=ROOTS.map(r=>`<button data-r="${r.id}" aria-pressed="${S.roots.includes(r.id)}">${r.id}</button>`).join('');
+  $('warn').textContent=(!S.types.length||!S.roots.length)?'Scegli almeno un tipo di accordo e una fondamentale.':'';
+}
+renderChips();
+$('det').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const tog=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
+  if(b.dataset.t)S.types=tog(S.types,b.dataset.t);
+  else if(b.dataset.r)S.roots=tog(S.roots,b.dataset.r);
+  else if(b.dataset.all==='roots')S.roots=ROOTS.map(r=>r.id);
+  else if(b.dataset.none==='roots')S.roots=[];
+  else if(b.dataset.all){const ids=TYPES.filter(t=>t.cat===b.dataset.all).map(t=>t.id);S.types=[...new Set([...S.types,...ids])]}
+  else if(b.dataset.none){const ids=TYPES.filter(t=>t.cat===b.dataset.none).map(t=>t.id);S.types=S.types.filter(x=>!ids.includes(x))}
+  else return;
+  renderChips();save();
+});
+}
+</script>
+</body>
+</html>
