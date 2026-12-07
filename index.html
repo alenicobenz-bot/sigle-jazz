@@ -305,10 +305,8 @@ function reveal(){
   clear();state='ans';
   const b=$('bar');b.style.transition='none';b.style.width='100%';
   const it=ROOTS.length&&(ITN[cur.root.li]+ACCIT[cur.root.a]);
-  const tf=cur.notes.filter(n=>n.ten==='fissa').map(n=>n.lab),tmo=cur.notes.filter(n=>n.ten==="mobile").map(n=>n.lab);
-  const tl=(tf.length||tmo.length)?`<small>Tensioni fisse: ${tf.join(', ')||'nessuna'} · mobili: ${tmo.join(', ')||'nessuna'}</small>`:'';
-  $('read').innerHTML=`${it} ${cur.type.n}${cur.bass?`<small>Basso: ${cur.bass.it}</small>`:''}${tl}<small>Note dalla fondamentale in su</small>`;
-  $('notes').innerHTML=(cur.bass?`<li class="bass"><b>${cur.bass.letter}</b><span>${cur.bass.it}</span><em>basso (${cur.bass.lab})</em>${cur.bass.same?`<em>suona come ${cur.bass.same}</em>`:''}</li>`:'')+cur.notes.map(n=>`<li class="${n.root?'root':''}"><b>${n.letter}</b><span>${n.it}</span><em>${n.lab} · ${n.dn}</em>${n.ten?`<em class="ten ${n.ten==='mobile'?'mob':''}">tensione ${n.ten}</em>`:''}${n.same?`<em>suona come ${n.same}</em>`:''}</li>`).join('');
+  $('read').innerHTML=`${it} ${cur.type.n}${cur.bass?`<small>Basso: ${cur.bass.it}</small>`:''}<small>Note dalla fondamentale in su</small>`;
+  $('notes').innerHTML=(cur.bass?`<li class="bass"><b>${cur.bass.letter}</b><span>${cur.bass.it}</span><em>basso (${cur.bass.lab})</em>${cur.bass.same?`<em>suona come ${cur.bass.same}</em>`:''}</li>`:'')+cur.notes.map(n=>`<li class="${n.root?'root':''}"><b>${n.letter}</b><span>${n.it}</span><em>${n.lab} · ${n.dn}</em>${n.same?`<em>suona come ${n.same}</em>`:''}</li>`).join('');
   $('ans').classList.remove('hide');paint(cur);play(cur);
   $('show').hidden=true;$('again').hidden=!S.sound;
   if(S.auto){runBar(S.next);tm2=setTimeout(ask,S.next*1000)}
