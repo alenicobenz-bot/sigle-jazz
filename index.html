@@ -126,40 +126,68 @@ const REF={1:0,2:2,3:4,4:5,5:7,6:9,7:11,9:14,11:17,13:21};
 const NAMES={1:'fondamentale',2:'seconda',3:'terza',4:'quarta',5:'quinta',6:'sesta',7:'settima',9:'nona',11:'undicesima',13:'tredicesima'};
 const ROOTS=[['C',0],['D',-1],['D',0],['E',-1],['E',0],['F',0],['F',1],['G',-1],['G',0],['A',-1],['A',0],['B',-1],['B',0]]
   .map(([l,a])=>({li:LET.indexOf(l),a,id:l+ACC[a]}));
-const GROUPS={tri:'Triadi',sett:'Accordi di settima (e sesta)',est:'Estensioni (none, undicesime, tredicesime)'};
+const GROUPS={tri:'Triadi (e add9)',sett:'Settime e seste',dom:'Dominanti con tensioni (9, 11, 13, alterati)',sus:'Accordi sus',magg:'Maggiori estesi',min:'Minori e semidiminuiti estesi'};
 const TYPES=[
 ['M','tri','','','maggiore','1 3 5'],
 ['m','tri','-','m','minore','1 b3 5'],
 ['dim','tri','°','dim','diminuito','1 b3 b5'],
 ['aug','tri','+','aug','aumentato','1 3 #5'],
-['sus4','tri','sus4','sus4','sus quarta (quarta sospesa)','1 4 5'],
-['sus2','tri','sus2','sus2','sus seconda (seconda sospesa)','1 2 5'],
+['add9','tri','add9','add9','maggiore con nona aggiunta','1 3 5 9'],
+['madd9','tri','-add9','m(add9)','minore con nona aggiunta','1 b3 5 9'],
 ['7','sett','7','7','settima (di dominante)','1 3 5 b7'],
 ['maj7','sett','Δ7','maj7','settima maggiore','1 3 5 7'],
 ['m7','sett','-7','m7','minore settima','1 b3 5 b7'],
 ['m7b5','sett','ø7','m7♭5','semidiminuito (minore settima quinta bemolle)','1 b3 b5 b7'],
 ['dim7','sett','°7','dim7','diminuito settima','1 b3 b5 bb7'],
-['7sus4','sett','7sus4','7sus4','settima sus quarta','1 4 5 b7'],
 ['6','sett','6','6','sesta','1 3 5 6'],
 ['m6','sett','-6','m6','minore sesta','1 b3 5 6'],
 ['mmaj7','sett','-Δ7','m(maj7)','minore settima maggiore','1 b3 5 7'],
+['7b5','sett','7♭5','7♭5','settima quinta bemolle','1 3 b5 b7'],
 ['7s5','sett','7♯5','7♯5','settima quinta aumentata','1 3 #5 b7'],
-['9','est','9','9','nona (settima di dominante con la nona)','1 3 5 b7 9'],
-['maj9','est','Δ9','maj9','settima maggiore nona','1 3 5 7 9'],
-['m9','est','-9','m9','minore nona','1 b3 5 b7 9'],
-['7b9','est','7♭9','7♭9','settima nona bemolle','1 3 5 b7 b9'],
-['7s9','est','7♯9','7♯9','settima nona diesis','1 3 5 b7 #9'],
-['7s11','est','7♯11','7♯11','settima undicesima diesis','1 3 5 b7 9 #11'],
-['13','est','13','13','tredicesima','1 3 5 b7 9 13'],
-['69','est','6/9','6/9','sesta nona','1 3 5 6 9'],
-['m11','est','-11','m11','minore undicesima','1 b3 5 b7 9 11']
+['maj7s5','sett','Δ7♯5','maj7♯5','settima maggiore quinta aumentata','1 3 #5 7'],
+['9','dom','9','9','nona (settima di dominante con la nona)','1 3 5 b7 9'],
+['7b9','dom','7♭9','7♭9','settima nona bemolle','1 3 5 b7 b9'],
+['7s9','dom','7♯9','7♯9','settima nona diesis','1 3 5 b7 #9'],
+['7s11','dom','7♯11','7♯11','settima undicesima diesis','1 3 5 b7 #11'],
+['9s11','dom','9♯11','9♯11','nona undicesima diesis','1 3 5 b7 9 #11'],
+['7b13','dom','7♭13','7♭13','settima tredicesima bemolle','1 3 5 b7 b13'],
+['13','dom','13','13','tredicesima','1 3 5 b7 9 13'],
+['13b9','dom','13♭9','13♭9','tredicesima nona bemolle','1 3 b7 b9 13'],
+['13s11','dom','13♯11','13♯11','tredicesima undicesima diesis','1 3 b7 9 #11 13'],
+['7b9s11','dom','7♭9♯11','7♭9♯11','settima nona bemolle undicesima diesis','1 3 b7 b9 #11'],
+['7b9b13','dom','7♭9♭13','7♭9♭13','settima nona bemolle tredicesima bemolle','1 3 b7 b9 b13'],
+['7s9b13','dom','7♯9♭13','7♯9♭13','settima nona diesis tredicesima bemolle','1 3 b7 #9 b13'],
+['7s5s9','dom','7♯5♯9','7♯5♯9','settima quinta aumentata nona diesis','1 3 #5 b7 #9'],
+['7b5b9','dom','7♭5♭9','7♭5♭9','settima quinta bemolle nona bemolle','1 3 b5 b7 b9'],
+['9s5','dom','9♯5','9♯5','nona quinta aumentata','1 3 #5 b7 9'],
+['7alt','dom','7alt','7alt','settima alterata (♭9, ♯9, ♯11, ♭13)','1 3 b7 b9 #9 #11 b13'],
+['sus4','sus','sus4','sus4','sus quarta (quarta sospesa)','1 4 5'],
+['sus2','sus','sus2','sus2','sus seconda (seconda sospesa)','1 2 5'],
+['7sus4','sus','7sus4','7sus4','settima sus quarta','1 4 5 b7'],
+['9sus4','sus','9sus4','9sus4','nona sus quarta','1 4 5 b7 9'],
+['13sus4','sus','13sus4','13sus4','tredicesima sus quarta','1 4 5 b7 9 13'],
+['7sus4b9','sus','7sus4♭9','7sus4♭9','settima sus quarta nona bemolle (accordo frigio)','1 4 5 b7 b9'],
+['maj9','magg','Δ9','maj9','settima maggiore nona','1 3 5 7 9'],
+['maj7s11','magg','Δ7♯11','maj7♯11','settima maggiore undicesima diesis (lidio)','1 3 5 7 #11'],
+['maj9s11','magg','Δ9♯11','maj9♯11','settima maggiore nona undicesima diesis','1 3 5 7 9 #11'],
+['maj13','magg','Δ13','maj13','settima maggiore tredicesima','1 3 5 7 9 13'],
+['69','magg','6/9','6/9','sesta nona','1 3 5 6 9'],
+['69s11','magg','6/9♯11','6/9♯11','sesta nona undicesima diesis','1 3 6 9 #11'],
+['m9','min','-9','m9','minore nona','1 b3 5 b7 9'],
+['m11','min','-11','m11','minore undicesima','1 b3 5 b7 9 11'],
+['m13','min','-13','m13','minore tredicesima','1 b3 5 b7 9 13'],
+['mmaj9','min','-Δ9','m(maj9)','minore settima maggiore nona','1 b3 5 7 9'],
+['m69','min','-6/9','m6/9','minore sesta nona','1 b3 5 6 9'],
+['m7b9','min','-7♭9','m7♭9','minore settima nona bemolle (frigio)','1 b3 5 b7 b9'],
+['m9b5','min','ø9','m9♭5','semidiminuito con la nona','1 b3 b5 b7 9'],
+['m11b5','min','ø11','m11♭5','semidiminuito con l\'undicesima','1 b3 b5 b7 11']
 ].map(([id,cat,j,t,n,s])=>({id,cat,j,t,n,tones:s.split(' ').map(x=>{const f=(x.match(/b/g)||[]).length,sh=(x.match(/#/g)||[]).length,d=+x.replace(/[b#]/g,'');return{d,diff:sh-f,semis:REF[d]+sh-f}})}));
 
 const $=id=>document.getElementById(id);
 const DEF={delay:5,next:6,nota:'jazz',sound:true,auto:false,types:TYPES.map(t=>t.id),roots:ROOTS.map(r=>r.id)};
 let S={...DEF};
-try{const v=JSON.parse(localStorage.getItem('sigle-jazz')||'null');if(v)S={...DEF,...v}}catch(e){}
-const save=()=>{try{localStorage.setItem('sigle-jazz',JSON.stringify(S))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem('sigle-jazz-2')||'null');if(v)S={...DEF,...v}}catch(e){}
+const save=()=>{try{localStorage.setItem('sigle-jazz-2',JSON.stringify(S))}catch(e){}};
 
 function degName(d,diff){
   if(d===1)return'fondamentale';
@@ -219,6 +247,7 @@ function pick(){
   do{ch=build(rs[Math.floor(Math.random()*rs.length)],ts[Math.floor(Math.random()*ts.length)]);k=ch.root.id+ch.type.id;n++}while(k===last&&n<20);
   last=k;return ch;
 }
+function fit(){const s=$('sym');if(!cur)return;const q=(S.nota==='jazz'?cur.type.j:cur.type.t).length,r=cur.root.id.length;s.style.fontSize=`min(150px,${Math.min(17,85/(0.62*r+0.36*q)).toFixed(1)}vw)`}
 function clear(){clearTimeout(tm);clearTimeout(tm2)}
 function runBar(sec){
   const b=$('bar');b.style.transition='none';b.style.width='0';void b.offsetWidth;
@@ -229,7 +258,7 @@ function ask(){
   cur=pick();
   if(!cur){$('det').open=true;$('warn').textContent='Scegli almeno un tipo di accordo e una fondamentale.';return}
   state='ask';
-  const s=$('sym');s.classList.remove('idle');s.innerHTML=symHTML(cur);
+  const s=$('sym');s.classList.remove('idle');s.innerHTML=symHTML(cur);fit();
   $('ans').classList.add('hide');paint(null);
   $('go').textContent='Prossimo';$('show').hidden=false;$('again').hidden=true;
   runBar(S.delay);
@@ -259,7 +288,7 @@ document.addEventListener('keydown',e=>{
 const bindRange=(id,key,suf)=>{const r=$(id),o=$(id+'O');r.value=S[key];o.textContent=S[key]+suf;r.oninput=()=>{S[key]=+r.value;o.textContent=S[key]+suf;save()}};
 bindRange('delay','delay',' s');bindRange('next','next',' s');
 const segPaint=()=>document.querySelectorAll('#nota button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.nota));
-document.querySelectorAll('#nota button').forEach(b=>b.onclick=()=>{S.nota=b.dataset.v;segPaint();renderChips();save();if(cur&&state!=='idle')$('sym').innerHTML=symHTML(cur)});
+document.querySelectorAll('#nota button').forEach(b=>b.onclick=()=>{S.nota=b.dataset.v;segPaint();renderChips();save();if(cur&&state!=='idle'){$('sym').innerHTML=symHTML(cur);fit()}});
 segPaint();
 $('sound').checked=S.sound;$('sound').onchange=e=>{S.sound=e.target.checked;save()};
 const autoPaint=()=>$('autoRow').hidden=!S.auto;
